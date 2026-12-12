@@ -1,7 +1,8 @@
 import Taro from '@tarojs/taro';
+import { API_ORIGIN } from '../config/env';
 
 // 服务器基础地址（不含 /api）
-const SERVER_BASE = 'http://192.168.1.12:3001';
+const SERVER_BASE = API_ORIGIN;
 
 // 获取完整图片 URL
 export function getImageUrl(path: string): string {
@@ -31,25 +32,25 @@ export function formatPrice(price: number): string {
   return `¥${(Number(price) || 0).toFixed(2)}`;
 }
 
-// 订单状态文本
+// 预约状态文本
 export function getOrderStatusText(status: number): string {
   const map: Record<number, string> = {
-    0: '待支付',
-    1: '待处理',
-    2: '制作中',
+    0: '待确认',
+    1: '待确认',
+    2: '准备中',
     3: '已完成',
     4: '已取消'
   };
   return map[status] || '未知';
 }
 
-// 用户端订单状态文本（对用户友好的描述）
+// 用户端预约状态文本（对朋友友好的描述）
 export function getUserOrderStatusText(status: number): string {
   const map: Record<number, string> = {
-    0: '待支付',
-    1: '已通知厨师',
-    2: '准备中',
-    3: '已完成',
+    0: '等大厨确认',
+    1: '等大厨确认',
+    2: '大厨正在做',
+    3: '开饭了',
     4: '已取消'
   };
   return map[status] || '未知';
@@ -59,7 +60,7 @@ export function getUserOrderStatusText(status: number): string {
 export function getOrderStatusColor(status: number): string {
   const map: Record<number, string> = {
     0: '#8DB580',
-    1: '#f44336',
+    1: '#E6A23C',
     2: '#2196f3',
     3: '#4caf50',
     4: '#999'

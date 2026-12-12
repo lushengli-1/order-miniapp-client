@@ -4,6 +4,15 @@
   height: 100vh;
 }
 
+.nav-refresh {
+  position: absolute;
+  right: 20px;
+  bottom: 8px;
+  padding: 8px;
+  font-size: 24px;
+  color: #8DB580;
+}
+
 .tabs {
   display: flex;
   background: #fff;
@@ -61,6 +70,7 @@
       font-size: 24px;
       &.accept { background: linear-gradient(135deg, #8DB580, #B5D3A7); color: #fff; }
       &.complete { background: #7CB342; color: #fff; }
+      &.reject { background: rgba(255, 255, 255, 0.9); color: #C4875A; }
     }
   }
 }

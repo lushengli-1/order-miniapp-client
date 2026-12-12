@@ -1,8 +1,8 @@
 import { useState, useEffect, useMemo } from 'react';
-import { View, Text, ScrollView, Input, Image } from '@tarojs/components';
+import { View, Text, ScrollView, Input } from '@tarojs/components';
 import Taro, { useDidShow } from '@tarojs/taro';
-import { dishAPI, cartAPI, favoriteAPI, reviewAPI } from '../../../services/api';
-import { formatPrice, getImageUrl } from '../../../utils';
+import { dishAPI, cartAPI, favoriteAPI } from '../../../services/api';
+import { getImageUrl } from '../../../utils';
 import SafeImage from '../../../components/SafeImage';
 import { useNavBarHeight } from '../../../hooks/useNavBarHeight';
 import './index.scss';
@@ -14,7 +14,7 @@ interface Category {
 interface Dish {
   id: number; category_id: number; name: string; image: string;
   price: number; original_price: number; description: string; sales: number;
-  stock: number; is_recommend: number; unit: string;
+  stock: number; is_recommend: number; unit: string; recommend_count?: number;
 }
 
 interface CartItem {
@@ -37,7 +37,6 @@ export default function Home() {
   const [showFavorites, setShowFavorites] = useState(false);
   const [showPopular, setShowPopular] = useState(true);
   const [popularDishes, setPopularDishes] = useState<Dish[]>([]);
-  const [reviewStats, setReviewStats] = useState<Record<number, { count: number; avg: number }>>({});
 
   useEffect(() => {
     loadPageData();
@@ -98,24 +97,12 @@ export default function Home() {
     if (Taro.getStorageSync('token')) {
       loadFavorites();
     }
-    loadReviewStats();
   }
 
   async function loadFavorites() {
     try {
       const list = await favoriteAPI.getFavorites();
       setFavorites(new Set(list.map((f: any) => f.id)));
-    } catch (_) {}
-  }
-
-  async function loadReviewStats() {
-    try {
-      const stats = await reviewAPI.getReviewStats();
-      const map: Record<number, { count: number; avg: number }> = {};
-      for (const s of stats) {
-        map[s.dish_id] = { count: s.count, avg: s.avg_rating };
-      }
-      setReviewStats(map);
     } catch (_) {}
   }
 
@@ -130,6 +117,10 @@ export default function Home() {
   );
 
   function toggleFavorite(dishId: number) {
+    if (!Taro.getStorageSync('token')) {
+      Taro.showToast({ title: '登录后可收藏', icon: 'none' });
+      return;
+    }
     const newFavs = new Set(favorites);
     if (newFavs.has(dishId)) {
       newFavs.delete(dishId);
@@ -146,27 +137,15 @@ export default function Home() {
     [cart]
   );
 
-  const cartAmount = useMemo(
-    () => cart.reduce((sum, item) => sum + item.price * item.quantity, 0),
-    [cart]
-  );
-
   function saveCartToStorage(newCart: CartItem[]) {
     Taro.setStorageSync('cart_items', newCart);
   }
 
   function addToCart(dish: Dish) {
-    const token = Taro.getStorageSync('token');
-    if (!token) {
-      Taro.showModal({
-        title: '提示',
-        content: '请先登录',
-        success: (res) => { if (res.confirm) Taro.switchTab({ url: '/pages/user/profile/index' }); }
-      });
-      return;
+    // 游客也可加购，仅写本地；登录后会自动合并到服务端
+    if (Taro.getStorageSync('token')) {
+      cartAPI.addToCart(dish.id).catch(() => {});
     }
-
-    cartAPI.addToCart(dish.id).catch(() => {});
 
     const newCart = [...cart];
     const idx = newCart.findIndex(item => item.dish_id === dish.id);
@@ -177,19 +156,20 @@ export default function Home() {
     }
     setCart(newCart);
     saveCartToStorage(newCart);
-    Taro.showToast({ title: '已加入购物车', icon: 'success', duration: 800 });
+    Taro.showToast({ title: '已加入已选菜品', icon: 'success', duration: 800 });
   }
 
   function removeFromCart(dishId: number) {
+    const token = Taro.getStorageSync('token');
     const newCart = [...cart];
     const idx = newCart.findIndex(item => item.dish_id === dishId);
     if (idx >= 0) {
       if (newCart[idx].quantity > 1) {
         newCart[idx].quantity -= 1;
-        cartAPI.updateCart(dishId, newCart[idx].quantity).catch(() => {});
+        if (token) cartAPI.updateCart(dishId, newCart[idx].quantity).catch(() => {});
       } else {
         newCart.splice(idx, 1);
-        cartAPI.updateCart(dishId, 0).catch(() => {});
+        if (token) cartAPI.updateCart(dishId, 0).catch(() => {});
       }
       setCart(newCart);
       saveCartToStorage(newCart);
@@ -211,7 +191,7 @@ export default function Home() {
 
   function goToCart() {
     if (cartCount === 0) {
-      Taro.showToast({ title: '购物车为空', icon: 'none' });
+      Taro.showToast({ title: '还没有选菜', icon: 'none' });
       return;
     }
     Taro.setStorageSync('cart_items', cart);
@@ -222,8 +202,8 @@ export default function Home() {
     return (
       <View className='role-notice'>
         <Text className='role-notice-icon'>🧑‍🍳</Text>
-        <Text className='role-notice-title'>当前为大厨身份</Text>
-        <Text className='role-notice-desc'>请前往"我的"页面管理店铺</Text>
+        <Text className='role-notice-title'>当前是大厨身份</Text>
+        <Text className='role-notice-desc'>请前往“我的”页面管理菜单</Text>
         <View className='role-notice-btn' onClick={() => Taro.switchTab({ url: '/pages/user/profile/index' })}>
           前往"我的"
         </View>
@@ -234,7 +214,7 @@ export default function Home() {
   return (
     <View className='home' style={`background-image: url(${getImageUrl('/uploads/bg.jpg')})`}>
       <View className='custom-nav' style={{ height: storeTopMargin }}>
-        <Text className='custom-nav-title'>{storeInfo?.name || '点餐'}</Text>
+        <Text className='custom-nav-title'>{storeInfo?.name || '今天吃啥'}</Text>
       </View>
 
       {storeInfo && (
@@ -308,12 +288,11 @@ export default function Home() {
                     <Text className='dish-desc'>{dish.description}</Text>
                     <View className='dish-meta'>
                       <Text className='recipe-link' onClick={e => { e.stopPropagation(); Taro.navigateTo({ url: `/pages/user/recipe-detail/index?id=${dish.id}` }); }}>📖 做法</Text>
-                      {reviewStats[dish.id] && (
-                        <Text className='meta-rating' onClick={e => { e.stopPropagation(); Taro.navigateTo({ url: `/pages/user/recipe-detail/index?id=${dish.id}` }); }}>⭐ {reviewStats[dish.id].avg}</Text>
+                      {!!dish.recommend_count && dish.recommend_count > 0 && (
+                        <Text className='meta-recommend'>👍 {dish.recommend_count} 位朋友推荐</Text>
                       )}
                     </View>
                     <View className='dish-bottom'>
-                      <Text className='price-current'>{formatPrice(dish.price)}</Text>
                       <View className='qty-control'>
                         {cart.some(c => c.dish_id === dish.id) && (
                           <Text className='qty-btn' onClick={e => { e.stopPropagation(); removeFromCart(dish.id); }}>-</Text>
@@ -330,7 +309,7 @@ export default function Home() {
               {filteredDishes.length === 0 && (
                 <View className='empty'>
                   <Text className='empty-icon'>🥗</Text>
-                  <Text className='empty-text'>{showFavorites ? '还没有收藏的菜品哦' : '大厨还在研究新菜谱～'}</Text>
+                  <Text className='empty-text'>{showFavorites ? '还没有收藏的菜品哦' : '大厨还在准备菜单～'}</Text>
                 </View>
               )}
             </View>
@@ -347,13 +326,13 @@ export default function Home() {
         </View>
         <View className='cart-info'>
           {cartCount > 0 ? (
-            <Text className='cart-amount'>¥{cartAmount.toFixed(2)}</Text>
+            <Text className='cart-amount'>已选 {cartCount} 份</Text>
           ) : (
-            <Text className='cart-empty-text'>购物车是空的</Text>
+            <Text className='cart-empty-text'>还没有选菜</Text>
           )}
         </View>
         <View className={`cart-submit ${cartCount > 0 ? 'active' : ''}`} onClick={e => { e.stopPropagation(); goToCart(); }}>
-          去结算
+          去预约
         </View>
       </View>
     </View>

@@ -1,4 +1,4 @@
 export default definePageConfig({
-  navigationBarTitleText: '菜品管理',
+  navigationBarTitleText: '菜单管理',
   navigationStyle: 'custom'
 });

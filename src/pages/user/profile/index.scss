@@ -179,6 +179,12 @@
     .wechat-icon { font-size: 32px; margin-right: 10px; }
     .wechat-text { font-size: 30px; color: #fff; font-weight: 600; }
   }
+  .login-tip {
+    display: block;
+    text-align: center;
+    font-size: 24px;
+    color: #999;
+  }
   .login-divider {
     display: flex;
     align-items: center;
@@ -263,6 +269,7 @@
 /* ── 退出登录 ── */
 .action-section {
   padding: 4px 0;
+
   .action-btn {
     text-align: center;
     padding: 22px;

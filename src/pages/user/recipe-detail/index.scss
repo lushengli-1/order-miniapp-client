@@ -90,6 +90,39 @@
   }
 }
 
+.recommend-section {
+  .recommend-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    .section-title { margin-bottom: 0; }
+  }
+  .recommend-count {
+    font-size: 24px;
+    color: #C4875A;
+  }
+  .recommend-btn {
+    margin-top: 18px;
+    text-align: center;
+    padding: 18px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #8DB580, #B5D3A7);
+    color: #fff;
+    font-size: 28px;
+    font-weight: 600;
+    &.active {
+      background: #E8F0E4;
+      color: #5E7A52;
+    }
+  }
+  .recommend-hint {
+    display: block;
+    margin-top: 16px;
+    font-size: 24px;
+    color: #B8B2A6;
+  }
+}
+
 .dish-summary {
   .dish-name {
     font-size: 36px;

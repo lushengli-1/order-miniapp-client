@@ -1,6 +1,7 @@
 import Taro from '@tarojs/taro';
+import { API_BASE } from '../config/env';
 
-const BASE_URL = 'http://192.168.1.12:3001/api';
+const BASE_URL = API_BASE;
 
 const request = (url: string, options: any = {}) => {
   const token = Taro.getStorageSync('token');
@@ -57,6 +58,7 @@ export const dishAPI = {
   searchDishes: (keyword: string, storeId?: number) =>
     request(`/dishes/search${storeId ? `/${storeId}` : ''}?keyword=${encodeURIComponent(keyword)}`),
   getDishDetail: (id: number) => request(`/dish/${id}`),
+  toggleRecommend: (id: number) => request(`/dish/${id}/recommend`, { method: 'POST' }),
   getPopularDishes: (storeId?: number, limit = 10) => request(`/dishes/popular${storeId ? `/${storeId}` : ''}?limit=${limit}`)
 };
 
@@ -87,7 +89,7 @@ export const reviewAPI = {
 
 // 订单
 export const orderAPI = {
-  createOrder: (data: { items: { dish_id: number; quantity: number }[]; remark?: string; table_no?: string }) =>
+  createOrder: (data: { items: { dish_id: number; quantity: number }[]; remark?: string; table_no?: string; meal_time: string; guest_count: number }) =>
     request('/order/create', { method: 'POST', data }),
   payOrder: (id: number) => request(`/order/${id}/pay`, { method: 'POST' }),
   getOrders: (status?: number, page = 1) =>

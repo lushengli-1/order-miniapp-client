@@ -23,10 +23,10 @@ const DEFAULT_FORM = {
 };
 
 const NAV_ITEMS = [
-  { key: 'dashboard', label: '营业概览', icon: '📈', path: '/pages/merchant/dashboard/index' },
-  { key: 'orders', label: '订单管理', icon: '🧾', path: '/pages/merchant/orders/index' },
-  { key: 'dishes', label: '菜品管理', icon: '🥘', path: '/pages/merchant/dishes/index' },
-  { key: 'settings', label: '店铺设置', icon: '🔧', path: '/pages/merchant/settings/index' },
+  { key: 'dashboard', label: '开饭概览', icon: '📈', path: '/pages/merchant/dashboard/index' },
+  { key: 'orders', label: '谁来吃饭', icon: '🧾', path: '/pages/merchant/orders/index' },
+  { key: 'dishes', label: '菜单管理', icon: '🥘', path: '/pages/merchant/dishes/index' },
+  { key: 'settings', label: '开饭设置', icon: '🔧', path: '/pages/merchant/settings/index' },
 ];
 
 export default function MerchantDishes() {
@@ -305,7 +305,7 @@ export default function MerchantDishes() {
         <View className='nav-back' onClick={() => Taro.navigateBack()}>
           <Text className='nav-back-icon'>‹</Text>
         </View>
-        <Text className='custom-nav-title'>菜品管理</Text>
+        <Text className='custom-nav-title'>菜单管理</Text>
       </View>
       <View className='category-bar'>
         <View className='filter-row'>

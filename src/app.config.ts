@@ -32,13 +32,13 @@ export default defineAppConfig({
       },
       {
         pagePath: 'pages/user/cart/index',
-        text: '购物车',
+        text: '已选',
         iconPath: 'assets/icons/cart.png',
         selectedIconPath: 'assets/icons/cart-active.png'
       },
       {
         pagePath: 'pages/user/orders/index',
-        text: '订单',
+        text: '预约',
         iconPath: 'assets/icons/orders.png',
         selectedIconPath: 'assets/icons/orders-active.png'
       },

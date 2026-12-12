@@ -1,20 +1,22 @@
 import { useState, useEffect, useRef } from 'react';
 import { View, Text, ScrollView } from '@tarojs/components';
 import Taro, { useDidShow } from '@tarojs/taro';
-import { orderAPI, reviewAPI } from '../../../services/api';
-import { formatPrice, getImageUrl, getOrderStatusColor, getUserOrderStatusText } from '../../../utils';
+import { orderAPI } from '../../../services/api';
+import { wechatLogin } from '../../../utils/auth';
+import { getImageUrl, getOrderStatusColor, getUserOrderStatusText } from '../../../utils';
 import { useNavBarHeight } from '../../../hooks/useNavBarHeight';
 import './index.scss';
 
 interface Order {
-  id: number; order_no: string; total_amount: number; actual_amount: number;
-  status: number; created_at: string; table_no: string; reviewed?: boolean;
+  id: number; order_no: string; status: number; created_at: string;
+  meal_time?: string; guest_count?: number; remark?: string;
 }
 
 const TABS = [
   { key: -1, label: '全部' },
-  { key: 0, label: '待支付' },
-  { key: 3, label: '已完成' }
+  { key: 1, label: '等确认' },
+  { key: 2, label: '正在做' },
+  { key: 3, label: '已开饭' }
 ];
 
 export default function Orders() {
@@ -70,6 +72,16 @@ export default function Orders() {
     }
   }
 
+  async function handleLogin() {
+    try {
+      await wechatLogin();
+      setNeedLogin(false);
+      loadPageData();
+    } catch (_) {
+      // 登录失败已由 request() 提示
+    }
+  }
+
   function switchTab(key: number) {
     setActiveTab(key);
     setPage(1);
@@ -88,116 +100,19 @@ export default function Orders() {
     Taro.navigateTo({ url: `/pages/user/order-detail/index?id=${id}` });
   }
 
-  function showActionSheet(items: string[]): Promise<number> {
-    return new Promise((resolve) => {
-      Taro.showActionSheet({
-        itemList: items,
-        success: (res) => resolve(res.tapIndex),
-        fail: () => resolve(-1)
-      });
-    });
-  }
-
-  function showReviewModal(title: string, rating: number, content: string): Promise<{ confirm: boolean; content: string }> {
-    return new Promise((resolve) => {
-      Taro.showModal({
-        title,
-        content: `评分：${'⭐'.repeat(rating)}（1-5星）\n\n评价内容：${content || '（选填）'}`,
-        editable: true,
-        placeholderText: '说说这道菜怎么样...',
-        success: (res) => resolve({ confirm: res.confirm || false, content: res.content || '' }),
-        fail: () => resolve({ confirm: false, content: '' })
-      });
-    });
-  }
-
-  async function handleReview(order: Order) {
-    if (order.status !== 3) return;
-    try {
-      const detail = await orderAPI.getOrderDetail(order.id);
-      const items = detail.items || [];
-      if (items.length === 0) {
-        Taro.showToast({ title: '没有可评价的菜品', icon: 'none' });
-        return;
-      }
-
-      for (let i = 0; i < items.length; i++) {
-        const item = items[i];
-
-        // 先选评分
-        const idx = await showActionSheet(['⭐ 1分', '⭐⭐ 2分', '⭐⭐⭐ 3分', '⭐⭐⭐⭐ 4分', '⭐⭐⭐⭐⭐ 5分']);
-        if (idx < 0) return; // 取消
-        const rating = idx + 1;
-
-        // 弹评价框
-        const modalRes = await showReviewModal(`评价 - ${item.dish_name}`, rating, '');
-        if (!modalRes.confirm) return; // 取消
-
-        try {
-          await reviewAPI.addReview({
-            dish_id: item.dish_id,
-            order_id: order.id,
-            rating,
-            content: modalRes.content
-          });
-          // 评价成功，继续下一个
-        } catch (e: any) {
-          const msg = typeof e === 'object' && e !== null ? (e.message || '') : '';
-          if (msg.includes('已评价')) {
-            // 已评价过，跳过
-          } else {
-            Taro.showToast({ title: msg || '评价失败', icon: 'none' });
-            return;
-          }
-        }
-      }
-
-      // 全部完成
-      Taro.showToast({ title: '全部评价完成', icon: 'success', duration: 1500 });
-      setTimeout(() => Taro.navigateTo({ url: `/pages/user/order-detail/index?id=${order.id}` }), 1500);
-    } catch (err) {
-      Taro.showToast({ title: '获取订单失败', icon: 'none' });
-    }
-  }
-
-  function handlePay(order: Order) {
-    if (order.status !== 0) return;
-    Taro.showModal({
-      title: '🎉 好友免单',
-      content: '因为是好友，本次免单！确认后厨师将开始准备～',
-      success: (res) => {
-        if (res.confirm) {
-          orderAPI.payOrder(order.id).then(() => {
-            Taro.showModal({
-              title: '🎉 免单成功！',
-              content: '已通知厨师，请耐心等待～',
-              showCancel: false,
-              success: () => {
-                const { activeTab: tab, page: pg } = stateRef.current;
-                loadOrders(tab, pg);
-              }
-            });
-          }).catch(() => {
-            Taro.showToast({ title: '操作失败', icon: 'none' });
-          });
-        }
-      }
-    });
-  }
-
   if (needLogin) {
     return (
       <View className='orders-page' style={`background-image: url(${getImageUrl('/uploads/bg.jpg')})`}>
         <View className='custom-nav' style={{ height: storeTopMargin }}>
-          <Text className='custom-nav-title'>我的订单</Text>
+          <Text className='custom-nav-title'>我的预约</Text>
         </View>
         <View className='empty-state'>
           <View className='empty-card'>
             <Text className='empty-icon'>👤</Text>
             <Text className='empty-text'>请先登录</Text>
-            <Text className='empty-hint'>登录后才能查看订单</Text>
-            <View className='empty-btn' onClick={() => Taro.switchTab({ url: '/pages/user/profile/index' })}>
-              去登录
+            <Text className='empty-hint'>登录后才能查看预约</Text>
+            <View className='empty-btn' onClick={handleLogin}>
+              微信一键登录
             </View>
           </View>
         </View>
@@ -208,11 +123,11 @@ export default function Orders() {
   if (isMerchant) {
     return (
       <View className='role-notice'>
-        <Text className='role-notice-icon'>🧑‍🍳</Text>
-        <Text className='role-notice-title'>当前为大厨身份</Text>
-        <Text className='role-notice-desc'>请前往"我的"页面管理店铺</Text>
+        <Text className='role-notice-icon'>🏠</Text>
+        <Text className='role-notice-title'>当前是大厨身份</Text>
+        <Text className='role-notice-desc'>请前往“我的”页面管理菜单</Text>
         <View className='role-notice-btn' onClick={() => Taro.switchTab({ url: '/pages/user/profile/index' })}>
-          前往"我的"
+          前往“我的”
         </View>
       </View>
     );
@@ -221,7 +136,7 @@ export default function Orders() {
   return (
     <View className='orders-page' style={`background-image: url(${getImageUrl('/uploads/bg.jpg')})`}>
       <View className='custom-nav' style={{ height: storeTopMargin }}>
-        <Text className='custom-nav-title'>我的订单</Text>
+        <Text className='custom-nav-title'>我的预约</Text>
       </View>
 
       <ScrollView className='tabs' scrollX showScrollbar={false}>
@@ -256,33 +171,26 @@ export default function Orders() {
                   </Text>
                 </View>
                 <View className='order-body'>
-                  <Text className='order-time'>{order.created_at}</Text>
-                  {order.table_no && <Text className='order-table'>桌号: {order.table_no}</Text>}
+                  <Text className='order-time'>
+                    用餐时间：{order.meal_time ? order.meal_time.slice(0, 16) : '—'}
+                  </Text>
+                  <Text className='order-table'>用餐人数：{order.guest_count || 1} 人</Text>
+                  {order.remark ? <Text className='order-table'>备注：{order.remark}</Text> : null}
                 </View>
                 <View className='order-footer'>
-                  <View className='order-amount'>
-                    合计: <Text className='amount-price'>{formatPrice(order.actual_amount)}</Text>
-                  </View>
-                  {order.status === 0 && (
-                    <Text className='pay-btn' onClick={e => { e.stopPropagation(); handlePay(order); }}>去支付</Text>
-                  )}
-                  {order.status === 3 && (
-                    order.reviewed
-                      ? <Text className='reviewed-btn'>已评价</Text>
-                      : <Text className='review-btn' onClick={e => { e.stopPropagation(); handleReview(order); }}>评价</Text>
-                  )}
+                  <Text className='order-detail-link'>查看详情 ›</Text>
                 </View>
               </View>
             ))}
-          {loading && <View className='loading-more'><Text>加载中...</Text></View>}
-        </ScrollView>
-      </View>
+            {loading && <View className='loading-more'><Text>加载中...</Text></View>}
+          </ScrollView>
+        </View>
       ) : (
         <View className='empty-state'>
           <View className='empty-card'>
             <Text className='empty-icon'>📋</Text>
-            <Text className='empty-text'>暂无订单</Text>
-            <Text className='empty-hint'>去首页点些好吃的吧～</Text>
+            <Text className='empty-text'>暂无预约</Text>
+            <Text className='empty-hint'>去菜单里挑几道想吃的吧～</Text>
           </View>
         </View>
       )}

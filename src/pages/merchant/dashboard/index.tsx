@@ -7,10 +7,10 @@ import { useNavBarHeight } from '../../../hooks/useNavBarHeight';
 import './index.scss';
 
 const NAV_ITEMS = [
-  { key: 'dashboard', label: '营业概览', icon: '📈', path: '/pages/merchant/dashboard/index' },
-  { key: 'orders', label: '订单管理', icon: '🧾', path: '/pages/merchant/orders/index' },
-  { key: 'dishes', label: '菜品管理', icon: '🥘', path: '/pages/merchant/dishes/index' },
-  { key: 'settings', label: '店铺设置', icon: '🔧', path: '/pages/merchant/settings/index' },
+  { key: 'dashboard', label: '开饭概览', icon: '📈', path: '/pages/merchant/dashboard/index' },
+  { key: 'orders', label: '谁来吃饭', icon: '🧾', path: '/pages/merchant/orders/index' },
+  { key: 'dishes', label: '菜单管理', icon: '🥘', path: '/pages/merchant/dishes/index' },
+  { key: 'settings', label: '开饭设置', icon: '🔧', path: '/pages/merchant/settings/index' },
 ];
 
 interface TrendItem {
@@ -49,7 +49,7 @@ export default function MerchantDashboard() {
           <View className='nav-back' onClick={() => Taro.navigateBack()}>
             <Text className='nav-back-icon'>‹</Text>
           </View>
-          <Text className='custom-nav-title'>营业概览</Text>
+          <Text className='custom-nav-title'>开饭概览</Text>
         </View>
         <View className='merchant-main'>
           <View className='loading'><Text>加载中...</Text></View>
@@ -73,7 +73,7 @@ export default function MerchantDashboard() {
           <View className='nav-back' onClick={() => Taro.navigateBack()}>
             <Text className='nav-back-icon'>‹</Text>
           </View>
-          <Text className='custom-nav-title'>营业概览</Text>
+          <Text className='custom-nav-title'>开饭概览</Text>
         </View>
         <View className='merchant-main'>
           <View className='error'><Text>获取数据失败</Text></View>
@@ -96,41 +96,41 @@ export default function MerchantDashboard() {
         <View className='nav-back' onClick={() => Taro.navigateBack()}>
           <Text className='nav-back-icon'>‹</Text>
         </View>
-        <Text className='custom-nav-title'>营业概览</Text>
+        <Text className='custom-nav-title'>开饭概览</Text>
       </View>
       <View className='merchant-main'>
         <ScrollView className='dashboard'>
           <View className='stats-grid'>
             <View className='stat-card sales'>
               <Text className='stat-value'>{formatPrice(stats.todaySales)}</Text>
-              <Text className='stat-label'>今日营业额</Text>
+              <Text className='stat-label'>今日食材合计</Text>
             </View>
             <View className='stat-card orders'>
               <Text className='stat-value'>{stats.todayOrders}</Text>
-              <Text className='stat-label'>今日订单</Text>
+              <Text className='stat-label'>今日预约</Text>
             </View>
             <View className='stat-card pending'>
               <Text className='stat-value'>{stats.pendingOrders}</Text>
-              <Text className='stat-label'>待处理</Text>
+              <Text className='stat-label'>待确认</Text>
             </View>
             <View className='stat-card processing'>
               <Text className='stat-value'>{stats.processingOrders}</Text>
-              <Text className='stat-label'>制作中</Text>
+              <Text className='stat-label'>准备中</Text>
             </View>
           </View>
 
           <View className='section'>
-            <Text className='section-title'>营业概况</Text>
+            <Text className='section-title'>菜单概况</Text>
             <View className='info-grid'>
               <View className='info-item'>
-                <Text className='info-label'>总菜品数</Text>
+                <Text className='info-label'>菜单菜品数</Text>
                 <Text className='info-value'>{stats.totalDishes}</Text>
               </View>
             </View>
           </View>
 
           <View className='section'>
-            <Text className='section-title'>近7天订单趋势</Text>
+            <Text className='section-title'>近7天预约趋势</Text>
             {stats.trend.length === 0 ? (
               <View className='empty'><Text>暂无数据</Text></View>
             ) : (
@@ -138,7 +138,7 @@ export default function MerchantDashboard() {
                 {stats.trend.map((item, idx) => (
                   <View key={idx} className='trend-item'>
                     <Text className='trend-date'>{item.date?.slice(5) || '--'}</Text>
-                    <Text className='trend-orders'>订单: {item.count}</Text>
+                    <Text className='trend-orders'>预约: {item.count}</Text>
                     <Text className='trend-amount'>{formatPrice(item.amount)}</Text>
                   </View>
                 ))}

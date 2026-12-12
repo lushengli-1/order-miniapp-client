@@ -92,9 +92,10 @@
   }
   .order-body {
     margin-top: 12px;
-    .order-time { font-size: 24px; color: #BFB8AD; }
-    .order-table { font-size: 24px; color: #8C857B; margin-left: 20px; }
+    .order-time { display: block; font-size: 26px; color: #8C857B; }
+    .order-table { display: block; font-size: 24px; color: #8C857B; margin-top: 6px; }
   }
+  .order-detail-link { font-size: 24px; color: #8DB580; }
   .order-footer {
     margin-top: 16px;
     padding-top: 16px;

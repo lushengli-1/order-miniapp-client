@@ -12,10 +12,10 @@ interface StoreInfo {
 }
 
 const NAV_ITEMS = [
-  { key: 'dashboard', label: '营业概览', icon: '📈', path: '/pages/merchant/dashboard/index' },
-  { key: 'orders', label: '订单管理', icon: '🧾', path: '/pages/merchant/orders/index' },
-  { key: 'dishes', label: '菜品管理', icon: '🥘', path: '/pages/merchant/dishes/index' },
-  { key: 'settings', label: '店铺设置', icon: '🔧', path: '/pages/merchant/settings/index' },
+  { key: 'dashboard', label: '开饭概览', icon: '📈', path: '/pages/merchant/dashboard/index' },
+  { key: 'orders', label: '谁来吃饭', icon: '🧾', path: '/pages/merchant/orders/index' },
+  { key: 'dishes', label: '菜单管理', icon: '🥘', path: '/pages/merchant/dishes/index' },
+  { key: 'settings', label: '开饭设置', icon: '🔧', path: '/pages/merchant/settings/index' },
 ];
 
 export default function MerchantSettings() {
@@ -65,7 +65,7 @@ export default function MerchantSettings() {
           <View className='nav-back' onClick={() => Taro.navigateBack()}>
             <Text className='nav-back-icon'>‹</Text>
           </View>
-          <Text className='custom-nav-title'>店铺设置</Text>
+          <Text className='custom-nav-title'>开饭设置</Text>
         </View>
         <View className='loading'><Text>加载中...</Text></View>
         <View className='merchant-nav'>
@@ -87,12 +87,12 @@ export default function MerchantSettings() {
         <View className='nav-back' onClick={() => Taro.navigateBack()}>
           <Text className='nav-back-icon'>‹</Text>
         </View>
-        <Text className='custom-nav-title'>店铺设置</Text>
+        <Text className='custom-nav-title'>开饭设置</Text>
       </View>
       <ScrollView className='settings-page'>
         <View className='section'>
           <View className='form-group'>
-            <Text className='form-label'>店铺名称</Text>
+            <Text className='form-label'>菜单名称</Text>
             <Input className='form-input' value={store?.name || ''}
               onInput={e => updateField('name', e.detail.value)} />
           </View>
@@ -102,17 +102,17 @@ export default function MerchantSettings() {
               onInput={e => updateField('phone', e.detail.value)} />
           </View>
           <View className='form-group'>
-            <Text className='form-label'>店铺地址</Text>
+            <Text className='form-label'>地址（选填）</Text>
             <Input className='form-input' value={store?.address || ''}
               onInput={e => updateField('address', e.detail.value)} />
           </View>
           <View className='form-group'>
-            <Text className='form-label'>店铺公告</Text>
+            <Text className='form-label'>菜单公告</Text>
             <Input className='form-input' value={store?.notice || ''}
               onInput={e => updateField('notice', e.detail.value)} />
           </View>
           <View className='form-group switch-group'>
-            <Text className='form-label'>营业状态</Text>
+            <Text className='form-label'>是否接受预约</Text>
             <Switch checked={store?.status === 1}
               onChange={e => updateField('status', e.detail.value ? 1 : 0)} />
           </View>
